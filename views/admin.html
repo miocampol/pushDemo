@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#04090b">
+  <title>{{APP_NAME}} · Panel del presentador</title>
+  <link rel="icon" type="image/png" href="/icons/icon-192.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #04090b;
+      --card: rgba(255, 255, 255, 0.045);
+      --card-2: rgba(255, 255, 255, 0.07);
+      --borde: rgba(255, 255, 255, 0.11);
+      --texto: #effaf8;
+      --suave: #9db5b2;
+      --acento: #2dd4bf;
+      --acento-2: #99f6e4;
+      --ok: #4ade80;
+      --aviso: #fbbf24;
+      --error: #fb7185;
+      /* cada sección tiene su propio color: ayuda a seguir el hilo de las diapositivas */
+      --c1: #38bdf8; --c2: #2dd4bf; --c3: #a3e635; --c4: #fbbf24; --c5: #fb923c;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: clamp(17px, 0.9vw + 11px, 26px); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--texto);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.4;
+      background:
+        radial-gradient(60rem 40rem at 8% -8%, rgba(13, 148, 136, 0.30), transparent 60%),
+        radial-gradient(52rem 38rem at 100% 10%, rgba(14, 165, 233, 0.16), transparent 60%),
+        radial-gradient(56rem 40rem at 70% 105%, rgba(217, 119, 6, 0.18), transparent 60%),
+        var(--bg);
+      background-attachment: fixed;
+    }
+
+    /* ── Barra superior ── */
+    .barra {
+      position: sticky; top: 0; z-index: 5;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.4rem;
+      padding: 0.75rem 1.5rem;
+      background: rgba(4, 10, 12, 0.66);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      backdrop-filter: blur(18px) saturate(150%);
+      border-bottom: 1px solid var(--borde);
+    }
+    .marca { display: flex; align-items: center; gap: 0.65rem; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.01em; }
+    .marca img { width: 2.1rem; height: 2.1rem; border-radius: 0.6rem; box-shadow: 0 6px 18px -4px rgba(45, 212, 191, 0.6); }
+    .marca span { color: var(--suave); font-weight: 500; font-size: 0.9rem; }
+    .pasos { display: flex; flex-wrap: wrap; gap: 0.4rem; flex: 1; min-width: 0; }
+    .pasos a {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      color: var(--suave); text-decoration: none; font-size: 0.72rem; font-weight: 600;
+      padding: 0.2rem 0.65rem 0.2rem 0.25rem; border: 1px solid var(--borde); border-radius: 999px;
+      background: var(--card);
+      transition: color 0.2s, border-color 0.2s, transform 0.15s, background 0.2s;
+    }
+    .pasos a b {
+      display: grid; place-items: center; width: 1.3rem; height: 1.3rem; border-radius: 50%;
+      font-size: 0.68rem; color: #04150f; background: var(--c);
+    }
+    .pasos a:hover { color: var(--texto); border-color: var(--c); transform: translateY(-1px); background: var(--card-2); }
+    .herramientas { display: flex; gap: 0.6rem; }
+    .herramientas .btn { font-size: 0.8rem; padding: 0.5rem 0.9rem; }
+
+    /* ── Estructura ── */
+    main { max-width: 1600px; margin: 0 auto; padding: 1.4rem 1.5rem 3.5rem; display: grid; gap: 1.3rem; }
+    .fila { display: grid; gap: 1.3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+    .seccion {
+      position: relative; overflow: hidden;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+      border: 1px solid var(--borde); border-radius: 1.5rem;
+      padding: 1.3rem 1.6rem 1.6rem; scroll-margin-top: 5.5rem;
+      -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+      box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      animation: entrar 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+    }
+    .seccion::before { /* resplandor del color de la sección en la esquina */
+      content: ''; position: absolute; top: -7rem; right: -7rem; width: 17rem; height: 17rem; border-radius: 50%;
+      background: radial-gradient(circle, var(--c), transparent 68%); opacity: 0.2; pointer-events: none;
+    }
+    .seccion::after { /* filo de color arriba */
+      content: ''; position: absolute; top: 0; left: 8%; right: 8%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--c), transparent); opacity: 0.9;
+    }
+    .fila .seccion:nth-child(2) { animation-delay: 0.08s; }
+    @keyframes entrar { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+    #s1 { --c: var(--c1); } #s2 { --c: var(--c2); } #s3 { --c: var(--c3); } #s4 { --c: var(--c4); } #s5 { --c: var(--c5); }
+    .pasos a[href='#s1'] { --c: var(--c1); } .pasos a[href='#s2'] { --c: var(--c2); } .pasos a[href='#s3'] { --c: var(--c3); }
+    .pasos a[href='#s4'] { --c: var(--c4); } .pasos a[href='#s5'] { --c: var(--c5); }
+
+    .seccion h2 { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0 0 0.3rem; font-size: 1.6rem; letter-spacing: -0.015em; }
+    .num {
+      width: 2.3rem; height: 2.3rem; border-radius: 0.75rem; color: #04150f; background: var(--c);
+      display: grid; place-items: center; font-size: 1.15rem; font-weight: 800;
+      box-shadow: 0 8px 22px -6px var(--c);
+    }
+    .concepto { position: relative; color: var(--suave); font-size: 0.92rem; margin: 0 0 1.1rem; max-width: 46rem; }
+    .polling {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      margin-left: auto; font-size: 0.68rem; font-weight: 500; color: var(--suave); opacity: 0.85; letter-spacing: 0;
+      border: 1px dashed var(--borde); border-radius: 999px; padding: 0.2rem 0.75rem;
+    }
+    .polling::before { /* latido: se enciende cada 2 s, como el polling */
+      content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--ok);
+      box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); animation: latido 2s ease-out infinite;
+    }
+    @keyframes latido { 0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); } 70%, 100% { box-shadow: 0 0 0 0.55rem rgba(74, 222, 128, 0); } }
+
+    /* ── 1 · Suscripción ── */
+    .s1 { position: relative; display: grid; grid-template-columns: minmax(13rem, 26rem) 1fr; gap: 2.2rem; align-items: center; }
+    #qr {
+      display: block; width: 100%; aspect-ratio: 1; background: #fff; border-radius: 1.2rem; padding: 0.7rem;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 60px -6px rgba(56, 189, 248, 0.55), 0 30px 50px -20px rgba(0, 0, 0, 0.8);
+    }
+    .url {
+      width: 100%; margin-top: 0.8rem; padding: 0.5rem 0.8rem; text-align: center;
+      font: 0.85rem ui-monospace, Consolas, monospace; color: var(--acento-2);
+      background: rgba(0, 0, 0, 0.3); border: 1px solid var(--borde); border-radius: 0.7rem;
+    }
+    .aviso-url { margin: 0.5rem 0 0; font-size: 0.8rem; color: var(--aviso); }
+    .aviso-url[hidden] { display: none; }
+    .total {
+      font-size: clamp(5rem, 10vw, 10rem); font-weight: 800; line-height: 0.95; letter-spacing: -0.04em;
+      background: linear-gradient(135deg, #fff 10%, #5eead4 50%, #38bdf8);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 28px rgba(45, 212, 191, 0.35));
+    }
+    .total small { font-size: 1.3rem; font-weight: 600; letter-spacing: 0; color: var(--suave); -webkit-text-fill-color: var(--suave); margin-left: 0.6rem; }
+    .plataformas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; margin-top: 1.4rem; }
+    .tile, .metrica, .voto {
+      background: var(--card-2); border: 1px solid var(--borde); border-radius: 1.05rem; padding: 0.85rem 1.1rem;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+    .tile b { display: block; font-size: 2.7rem; line-height: 1.1; letter-spacing: -0.02em; }
+    .tile span { color: var(--suave); font-weight: 500; }
+    .tile:nth-child(1) { border-top: 3px solid #4ade80; } .tile:nth-child(2) { border-top: 3px solid #e5e7eb; } .tile:nth-child(3) { border-top: 3px solid #60a5fa; }
+
+    /* ── Formularios y botones ── */
+    label { position: relative; display: block; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--suave); margin: 0.9rem 0 0.35rem; }
+    input[type='text'], textarea {
+      position: relative; width: 100%; font: inherit; color: var(--texto); background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--borde); border-radius: 0.85rem; padding: 0.7rem 0.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    textarea { resize: vertical; min-height: 4.4rem; }
+    input:focus, textarea:focus { outline: none; border-color: var(--c, var(--acento)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c, var(--acento)) 25%, transparent); }
+    .nota { position: relative; font-size: 0.82rem; color: var(--suave); margin: 0.45rem 0 0; }
+    .nota code { color: var(--c); background: rgba(0, 0, 0, 0.3); padding: 0.05rem 0.35rem; border-radius: 0.35rem; }
+    .btn {
+      position: relative; font: inherit; font-weight: 700; color: var(--texto); background: var(--card-2);
+      border: 1px solid var(--borde); border-radius: 0.95rem; padding: 0.7rem 1.15rem; cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover { border-color: var(--c, var(--acento)); background: rgba(255, 255, 255, 0.1); transform: translateY(-1px); }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: progress; transform: none; }
+    .btn:focus-visible { outline: 3px solid rgba(255, 255, 255, 0.55); outline-offset: 2px; }
+    .btn.principal {
+      color: #04150f; border-color: transparent;
+      background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 55%, #fff));
+      box-shadow: 0 16px 36px -12px var(--c), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+    .btn.principal:hover { box-shadow: 0 22px 44px -10px var(--c), inset 0 1px 0 rgba(255, 255, 255, 0.5); background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 55%, #fff)); }
+    .btn.gigante { width: 100%; margin-top: 1.1rem; font-size: 1.65rem; padding: 1.15rem; border-radius: 1.15rem; letter-spacing: -0.01em; }
+    .btn.peligro:hover, .btn.peligro.armado { border-color: var(--error); color: var(--error); background: rgba(251, 113, 133, 0.1); }
+    .msg { position: relative; min-height: 1.4em; margin: 0.75rem 0 0; font-size: 0.95rem; color: var(--suave); }
+    .msg.ok { color: var(--ok); } .msg.error { color: var(--error); } .msg.aviso { color: var(--aviso); }
+
+    /* ── 3 · Entrega ── */
+    .entregado { position: relative; font-size: clamp(2rem, 4vw, 3.6rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+    .entregado b { color: var(--ok); text-shadow: 0 0 34px rgba(74, 222, 128, 0.5); }
+    .detalle { position: relative; color: var(--suave); font-size: 0.9rem; margin: 0.4rem 0 0; overflow-wrap: anywhere; }
+    .metricas { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; margin-top: 1.2rem; }
+    .metrica b { display: block; white-space: nowrap; font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.02em; }
+    .metrica span { color: var(--suave); font-size: 0.85rem; }
+    .errores { position: relative; list-style: none; margin: 0.9rem 0 0; padding: 0; font-size: 0.9rem; }
+    .errores li { padding: 0.4rem 0.8rem; margin-bottom: 0.35rem; border-radius: 0.65rem; background: rgba(251, 113, 133, 0.08); border-left: 4px solid var(--error); overflow-wrap: anywhere; }
+    .errores li.aviso { border-left-color: var(--aviso); background: rgba(251, 191, 36, 0.08); }
+    .errores[hidden] { display: none; }
+
+    /* ── 4 · Acción ── */
+    .votos { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; margin-top: 1.2rem; }
+    .voto { text-align: center; }
+    .voto b { display: block; font-size: clamp(2.8rem, 5vw, 4.6rem); line-height: 1.05; letter-spacing: -0.03em; }
+    .voto.si { border-top: 3px solid var(--ok); } .voto.no { border-top: 3px solid var(--error); }
+    .voto.si b { color: var(--ok); text-shadow: 0 0 30px rgba(74, 222, 128, 0.45); }
+    .voto.no b { color: var(--error); text-shadow: 0 0 30px rgba(251, 113, 133, 0.45); }
+    .voto span { color: var(--suave); }
+
+    /* ── 5 · Segmentación ── */
+    .segmentos { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; }
+    .segmentos .btn { font-size: 1.05rem; padding: 1.3rem 0.6rem; border-radius: 1.05rem; }
+    .segmentos .btn:hover { box-shadow: 0 14px 34px -14px var(--c); }
+
+    .sesion { margin: 0; padding: 0.75rem 1.4rem; background: rgba(251, 113, 133, 0.18); color: #fecdd3; text-align: center; border-bottom: 1px solid rgba(251, 113, 133, 0.4); }
+    .sesion[hidden] { display: none; }
+    #toast {
+      position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, 1rem); z-index: 10;
+      background: rgba(8, 20, 22, 0.92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+      border: 1px solid var(--borde); border-radius: 999px; padding: 0.75rem 1.5rem;
+      box-shadow: 0 16px 50px rgba(0, 0, 0, 0.6); opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s;
+    }
+    #toast.visible { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 760px) { .segmentos { grid-template-columns: 1fr; } .s1 { grid-template-columns: 1fr; } .polling { margin-left: 0; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <p id="sesion" class="sesion" hidden>Sesión de administrador inválida. Vuelve a abrir <b>/admin?token=…</b> (el token está en .env o en la consola del servidor).</p>
+
+  <header class="barra">
+    <div class="marca"><img src="/icons/icon-192.png" alt="">{{APP_NAME}} <span>· Panel del presentador</span></div>
+    <nav class="pasos">
+      <a href="#s1"><b>1</b>Suscripción</a>
+      <a href="#s2"><b>2</b>Envío</a>
+      <a href="#s3"><b>3</b>Entrega</a>
+      <a href="#s4"><b>4</b>Acción</a>
+      <a href="#s5"><b>5</b>Segmentación</a>
+    </nav>
+    <div class="herramientas">
+      <button id="btn-prueba" class="btn" type="button">Notificación de prueba</button>
+      <button id="btn-reiniciar" class="btn peligro" type="button">Reiniciar demo</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1 · SUSCRIPCIÓN -->
+    <section id="s1" class="seccion">
+      <h2><span class="num">1</span> Suscripción <small class="polling">↻ este panel usa polling (pull), las notificaciones usan push</small></h2>
+      <p class="concepto">El navegador crea un endpoint único en el push service y nos lo entrega.</p>
+      <div class="s1">
+        <div>
+          <img id="qr" alt="Código QR para abrir la app">
+          <input id="url" class="url" type="text" spellcheck="false" aria-label="URL pública de la app">
+          <p id="aviso-url" class="aviso-url" hidden>⚠ Push necesita HTTPS. Abre este panel desde la URL pública (túnel o Render) o escribe aquí la URL https.</p>
+        </div>
+        <div>
+          <div class="total"><span id="n-total">0</span><small>suscritos</small></div>
+          <div class="plataformas">
+            <div class="tile"><b id="n-android">0</b><span>Android</span></div>
+            <div class="tile"><b id="n-ios">0</b><span>iOS</span></div>
+            <div class="tile"><b id="n-desktop">0</b><span>Desktop</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="fila">
+      <!-- 2 · ENVÍO -->
+      <section id="s2" class="seccion">
+        <h2><span class="num">2</span> Envío</h2>
+        <p class="concepto">El servidor cifra el mensaje y se lo entrega al push service de cada dispositivo.</p>
+        <label for="titulo">Título</label>
+        <input id="titulo" type="text" maxlength="120" value="Hola {nombre} 👋">
+        <label for="cuerpo">Cuerpo</label>
+        <textarea id="cuerpo" maxlength="600">Esta notificación la empujó el servidor, no la pediste tú.</textarea>
+        <p class="nota">Escribe <code>{nombre}</code> para personalizar: cada celular recibe su propio mensaje.</p>
+        <button id="btn-enviar" class="btn principal gigante" type="button">Enviar a todos</button>
+        <p id="msg-envio" class="msg"></p>
+      </section>
+
+      <!-- 3 · ENTREGA -->
+      <section id="s3" class="seccion">
+        <h2><span class="num">3</span> Entrega</h2>
+        <p class="concepto">Latencia medida en el servidor: del envío al ack del celular (sin depender de sus relojes).</p>
+        <div class="entregado">Entregado a <b id="entregado">—</b></div>
+        <p id="detalle-envio" class="detalle">Aún no has enviado nada.</p>
+        <p id="aceptados" class="detalle"></p>
+        <div class="metricas">
+          <div class="metrica"><b id="lat-prom">—</b><span>latencia promedio</span></div>
+          <div class="metrica"><b id="lat-min">—</b><span>mínima</span></div>
+          <div class="metrica"><b id="lat-max">—</b><span>máxima</span></div>
+        </div>
+        <ul id="errores" class="errores" hidden></ul>
+      </section>
+    </div>
+
+    <div class="fila">
+      <!-- 4 · ACCIÓN -->
+      <section id="s4" class="seccion">
+        <h2><span class="num">4</span> Acción</h2>
+        <p class="concepto">Botones dentro de la notificación: responder sin abrir la app (deep link a /encuesta).</p>
+        <label for="pregunta">Pregunta de la encuesta</label>
+        <input id="pregunta" type="text" maxlength="120" value="{nombre}, ¿te quedó claro cómo funciona push?">
+        <button id="btn-encuesta" class="btn principal gigante" type="button">Enviar encuesta</button>
+        <p id="msg-encuesta" class="msg"></p>
+        <div class="votos">
+          <div class="voto si"><b id="v-si">0</b><span>Sí</span></div>
+          <div class="voto no"><b id="v-no">0</b><span>No</span></div>
+          <div class="voto"><b id="v-pend">0</b><span>Sin responder</span></div>
+        </div>
+      </section>
+
+      <!-- 5 · SEGMENTACIÓN -->
+      <section id="s5" class="seccion">
+        <h2><span class="num">5</span> Segmentación</h2>
+        <p class="concepto">Mismo mensaje de la sección 2, pero solo a un grupo de dispositivos.</p>
+        <div class="segmentos">
+          <button id="seg-android" class="btn" type="button" data-segmento="android">Solo Android</button>
+          <button id="seg-ios" class="btn" type="button" data-segmento="ios">Solo iOS</button>
+          <button id="seg-desktop" class="btn" type="button" data-segmento="desktop">Solo Desktop</button>
+        </div>
+        <p id="msg-seg" class="msg"></p>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" role="status"></div>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const POLLING_MS = 2000;
+      const CLAVE_URL = 'pushdemo.admin.url';
+      const NOMBRE_PLATAFORMA = { android: 'Android', ios: 'iOS', desktop: 'Desktop' };
+      const NOMBRE_SEGMENTO = { todos: 'todos', android: 'solo Android', ios: 'solo iOS', desktop: 'solo Desktop' };
+      const NOMBRE_TIPO = { mensaje: 'Mensaje', encuesta: 'Encuesta', prueba: 'Prueba' };
+
+      let urlManual = '';
+      try { urlManual = localStorage.getItem(CLAVE_URL) || ''; } catch { /* sin localStorage */ }
+      let urlMostrada = '';
+      let urlServidor = '';
+
+      // ── Utilidades ─────────────────────────────────────────────
+      async function api(ruta, metodo = 'GET', cuerpo) {
+        const respuesta = await fetch(ruta, {
+          method: metodo,
+          cache: 'no-store',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+        });
+        const datos = await respuesta.json().catch(() => ({}));
+        if (!respuesta.ok) {
+          const error = new Error(datos.message || `Error ${respuesta.status}`);
+          error.status = respuesta.status;
+          throw error;
+        }
+        return datos;
+      }
+
+      function mensaje(elemento, texto, tipo = '') {
+        elemento.textContent = texto;
+        elemento.className = `msg ${tipo}`.trim();
+      }
+
+      let temporizadorToast;
+      function toast(texto) {
+        const el = $('toast');
+        el.textContent = texto;
+        el.classList.add('visible');
+        clearTimeout(temporizadorToast);
+        temporizadorToast = setTimeout(() => el.classList.remove('visible'), 3500);
+      }
+
+      const ms = (n) => (n === null || n === undefined ? '—' : `${n} ms`);
+
+      // ── Pintar el estado (todo con textContent: los nombres los escribe el público) ──
+      function pintarQr(urlDelServidor) {
+        urlServidor = urlDelServidor;
+        const url = urlManual || urlDelServidor;
+        if (url !== urlMostrada) {
+          urlMostrada = url;
+          $('qr').src = `/api/admin/qr.svg?url=${encodeURIComponent(url)}`;
+        }
+        if (document.activeElement !== $('url')) $('url').value = url;
+        $('aviso-url').hidden = url.startsWith('https://');
+      }
+
+      function pintarEntrega(envio) {
+        const lista = $('errores');
+        lista.replaceChildren();
+        if (!envio) {
+          $('entregado').textContent = '—';
+          $('detalle-envio').textContent = 'Aún no has enviado nada.';
+          $('aceptados').textContent = '';
+          for (const id of ['lat-prom', 'lat-min', 'lat-max']) $(id).textContent = '—';
+          lista.hidden = true;
+          return;
+        }
+        $('entregado').textContent = `${envio.entregados}/${envio.total}`;
+        $('detalle-envio').textContent =
+          `${NOMBRE_TIPO[envio.tipo] || envio.tipo} · “${envio.titulo}” · ${NOMBRE_SEGMENTO[envio.segmento] || envio.segmento}`;
+        $('aceptados').textContent = `Aceptado por el push service: ${envio.aceptados}/${envio.total}`;
+        $('lat-prom').textContent = ms(envio.latencia && envio.latencia.promedio);
+        $('lat-min').textContent = ms(envio.latencia && envio.latencia.minimo);
+        $('lat-max').textContent = ms(envio.latencia && envio.latencia.maximo);
+
+        for (const e of envio.errores.slice(0, 6)) {
+          const li = document.createElement('li');
+          li.className = e.eliminada ? 'aviso' : 'error';
+          li.textContent = `${e.nombre} (${NOMBRE_PLATAFORMA[e.plataforma] || e.plataforma}) · ${e.status ?? 'sin respuesta'} · ${e.mensaje}`;
+          lista.append(li);
+        }
+        if (envio.errores.length > 6) {
+          const li = document.createElement('li');
+          li.textContent = `… y ${envio.errores.length - 6} errores más`;
+          lista.append(li);
+        }
+        lista.hidden = envio.errores.length === 0;
+      }
+
+      function pintar(estado) {
+        const s = estado.suscripciones;
+        $('n-total').textContent = s.total;
+        for (const p of ['android', 'ios', 'desktop']) {
+          $(`n-${p}`).textContent = s[p];
+          $(`seg-${p}`).textContent = `Solo ${NOMBRE_PLATAFORMA[p]} (${s[p]})`;
+        }
+        $('btn-enviar').textContent = `Enviar a todos (${s.total})`;
+        pintarQr(estado.publicUrl);
+        pintarEntrega(estado.envio);
+        const e = estado.encuesta;
+        $('v-si').textContent = e ? e.si : 0;
+        $('v-no').textContent = e ? e.no : 0;
+        $('v-pend').textContent = e ? e.sinResponder : 0;
+      }
+
+      // ── Polling: el panel PREGUNTA cada 2 s (pull) ─────────────
+      async function refrescar() {
+        try {
+          pintar(await api('/api/admin/estado'));
+          $('sesion').hidden = true;
+        } catch (error) {
+          if (error.status === 401) $('sesion').hidden = false;
+        }
+      }
+      (async function bucle() {
+        await refrescar();
+        setTimeout(bucle, POLLING_MS);
+      })();
+
+      // ── Acciones ───────────────────────────────────────────────
+      async function ejecutar(boton, elementoMensaje, tarea) {
+        boton.disabled = true;
+        mensaje(elementoMensaje, 'Enviando…');
+        try {
+          const resultado = await tarea();
+          await refrescar();
+          return resultado;
+        } catch (error) {
+          mensaje(elementoMensaje, error.message, 'error');
+          return null;
+        } finally {
+          boton.disabled = false;
+        }
+      }
+
+      function resumen(r) {
+        return `Enviado a ${r.total} dispositivo(s) · aceptado por el push service: ${r.aceptados}/${r.total}`;
+      }
+
+      async function enviarMensaje(boton, elementoMensaje, segmento) {
+        const titulo = $('titulo').value.trim();
+        if (!titulo) return mensaje(elementoMensaje, 'Escribe un título', 'aviso');
+        const r = await ejecutar(boton, elementoMensaje, () =>
+          api('/api/admin/enviar', 'POST', { titulo, cuerpo: $('cuerpo').value.trim(), segmento }));
+        if (r) mensaje(elementoMensaje, resumen(r), r.aceptados === r.total ? 'ok' : 'aviso');
+      }
+
+      $('btn-enviar').addEventListener('click', (e) => enviarMensaje(e.currentTarget, $('msg-envio'), 'todos'));
+
+      for (const boton of document.querySelectorAll('[data-segmento]')) {
+        boton.addEventListener('click', () => enviarMensaje(boton, $('msg-seg'), boton.dataset.segmento));
+      }
+
+      $('btn-encuesta').addEventListener('click', async (e) => {
+        const r = await ejecutar(e.currentTarget, $('msg-encuesta'), () =>
+          api('/api/admin/encuesta', 'POST', { pregunta: $('pregunta').value.trim() }));
+        if (r) mensaje($('msg-encuesta'), resumen(r), r.aceptados === r.total ? 'ok' : 'aviso');
+      });
+
+      $('btn-prueba').addEventListener('click', async (e) => {
+        const boton = e.currentTarget;
+        boton.disabled = true;
+        try {
+          const r = await api('/api/admin/prueba', 'POST');
+          toast(`Prueba enviada a ${r.total} dispositivo(s)`);
+          await refrescar();
+        } catch (error) {
+          toast(error.message);
+        } finally {
+          boton.disabled = false;
+        }
+      });
+
+      // "Reiniciar demo" pide confirmación con un segundo toque (evita borrarlo todo por accidente en vivo).
+      let armado = false;
+      let temporizadorReinicio;
+      $('btn-reiniciar').addEventListener('click', async (e) => {
+        const boton = e.currentTarget;
+        if (!armado) {
+          armado = true;
+          boton.textContent = '¿Seguro? Toca otra vez';
+          boton.classList.add('armado');
+          temporizadorReinicio = setTimeout(desarmar, 3000);
+          return;
+        }
+        clearTimeout(temporizadorReinicio);
+        desarmar();
+        try {
+          await api('/api/admin/reiniciar', 'POST');
+          toast('Demo reiniciada: suscripciones y estadísticas borradas');
+          for (const id of ['msg-envio', 'msg-encuesta', 'msg-seg']) mensaje($(id), '');
+          await refrescar();
+        } catch (error) {
+          toast(error.message);
+        }
+      });
+      function desarmar() {
+        armado = false;
+        const boton = $('btn-reiniciar');
+        boton.textContent = 'Reiniciar demo';
+        boton.classList.remove('armado');
+      }
+
+      // URL pública editable: útil con túneles de Cloudflare, cuya URL cambia en cada arranque.
+      $('url').addEventListener('change', () => {
+        const valor = $('url').value.trim();
+        urlManual = valor && valor !== urlServidor ? valor : '';
+        try { urlManual ? localStorage.setItem(CLAVE_URL, urlManual) : localStorage.removeItem(CLAVE_URL); } catch { /* sin localStorage */ }
+        refrescar();
+      });
+    })();
+  </script>
+</body>
+</html>

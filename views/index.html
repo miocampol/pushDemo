@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{APP_NAME}}</title>
+  <meta name="theme-color" content="{{THEME_COLOR}}">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" href="/icons/icon-192.png">
+  <!-- iOS: sin esto la app no se puede "instalar" con el ícono y nombre correctos -->
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="{{APP_NAME}}">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+  <main class="tarjeta">
+    <div class="emblema"><img class="logo" src="/icons/icon-192.png" alt="" width="96" height="96"></div>
+    <h1 id="titulo">{{APP_NAME}}</h1>
+    <p class="sub">Recibe notificaciones push en este dispositivo.</p>
+
+    <label for="nombre">Tu nombre</label>
+    <input id="nombre" type="text" maxlength="40" autocomplete="given-name" placeholder="Ej. Ana" enterkeyhint="done">
+
+    <button id="activar" type="button">Activar notificaciones</button>
+    <p id="estado" class="estado" role="status" aria-live="polite"></p>
+
+    <section id="ayuda-ios" class="ayuda" hidden>
+      <h2>En iPhone, primero instala la app</h2>
+      <ol>
+        <li>Abre esta página en <b>Safari</b>.</li>
+        <li>Toca <b>Compartir</b> (el cuadro con la flecha ↑).</li>
+        <li>Elige <b>Agregar a pantalla de inicio</b>.</li>
+        <li>Abre <b>{{APP_NAME}}</b> desde el ícono nuevo y toca <b>Activar</b>.</li>
+      </ol>
+      <p style="margin:10px 0 0;color:var(--suave)">Requiere iOS 16.4 o superior.</p>
+    </section>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>

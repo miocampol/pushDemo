@@ -1,0 +1,35 @@
+{
+  "name": "push-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo en vivo de notificaciones Web Push (VAPID) con NestJS para Ingeniería de Software 2",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "build": "nest build",
+    "start": "node dist/main.js",
+    "start:dev": "nest start --watch",
+    "start:prod": "node dist/main.js",
+    "vapid": "node scripts/generate-vapid.js",
+    "icons": "node scripts/make-icons.js",
+    "test:humo": "node scripts/prueba-humo.js"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.2.12",
+    "@nestjs/core": "^11.2.12",
+    "@nestjs/platform-express": "^11.2.12",
+    "qrcode": "^1.5.4",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "web-push": "^4.0.0"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.24",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "@types/qrcode": "^1.5.6",
+    "@types/web-push": "^3.6.4",
+    "typescript": "~5.9.3"
+  }
+}

@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: pushdemo
+    runtime: node
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: APP_NAME
+        value: PushDemo
+      - key: VAPID_SUBJECT
+        value: mailto:demo@example.com
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: ADMIN_TOKEN
+        sync: false
